@@ -12,13 +12,13 @@ st.title("How accurate is it?")
 
 
 @st.cache_data
-def load():
+def load(stamp):  # stamp changes whenever train_final.py rewrites the files
     d = pd.read_csv(DATA / "test_predictions.csv")
     meta = json.loads((DATA / "meta.json").read_text())
     return d, meta
 
 
-d, meta = load()
+d, meta = load(tuple((DATA / f).stat().st_mtime_ns for f in ("test_predictions.csv", "meta.json")))
 d["miss"] = (d.pts - d.pred).abs()
 d["base_miss"] = (d.pts - d.pts_szn).abs()
 # player type = pre-game season scoring average
@@ -52,7 +52,7 @@ st.caption("Bench = under 8 ppg, Role player = 8-15, Starter = 15-22, Star = 22+
 
 # 3. vs season average
 st.subheader("Compared to just using the season average")
-m_mae, b_mae = d.miss.mean(), d.dropna(subset=["pts_szn"]).base_miss.mean()
+m_mae, b_mae = d.dropna(subset=["pts_szn"]).miss.mean(), d.dropna(subset=["pts_szn"]).base_miss.mean()
 c1, c2, c3 = st.columns(3)
 c1.metric("Season average", f"{b_mae:.2f} pts")
 c2.metric("Our model", f"{m_mae:.2f} pts", f"{m_mae - b_mae:+.2f}", delta_color="inverse")
