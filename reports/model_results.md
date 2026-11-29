@@ -85,8 +85,8 @@ made almost no difference.
 * 2022-23 is used both to choose settings and to decide when to stop adding trees, so the 2022-23
   numbers are slightly optimistic. That is why the 2023-24 numbers are the ones to quote.
 
-* The exact number depends on the XGBoost version. These results use 3.4.1; the same data and settings
-  trained with 2.1.4 give 4.470 instead of 4.480.
+* These results use XGBoost 3.4.1. A teammate's run with the same settings on 2.1.4 scored 4.470 instead
+  of 4.480, most likely because of the version difference.
 
 *Final run: XGBoost 3.4.1, 25,904 games in 2023-24, average miss 4.480.*
 
