@@ -1,4 +1,4 @@
-# Model results (Assignment 2)
+# Final model results
 
 **Bottom line:** our model misses a player's actual points by **4.48 points per game** on average
 across the whole 2023-24 season. That beats the best simple rule of thumb — "he'll score his season
@@ -8,9 +8,10 @@ while it was being built.
 ## How we tested it
 
 We never let the model see the games it is graded on. It learns from 2015-16 through 2021-22.
-We used 2022-23 to make every choice (which settings, which model). Only after everything was locked
-did we score 2023-24 once, so the numbers below are what you should expect on games that haven't
-happened yet. Every input uses only information available before tip-off.
+We used 2022-23 to choose the settings and the model. 2023-24 was not used to choose them, but it was
+scored more than once along the way (baseline, feature-group study, final run), so it is a fair test
+rather than a one-look test. No more tuning happens after this run. Every input is meant to use only
+information available before tip-off (see the caveat about teammates out).
 
 "Average miss" (MAE) = on average, how many points the prediction is off by, in either direction.
 Lower is better.
@@ -35,11 +36,22 @@ We added groups of inputs one at a time to see what each one is worth (tuned XGB
 
 | Inputs | Average miss | Change |
 |---|---|---|
-| Recent form (points, minutes, shots, starting) | 4.515 | – |
+| Season average only (no model) | 4.640 | – |
+| Recent form (points, minutes, shots, starting) | 4.515 | −0.125 |
 | + Matchup (opponent defense and pace, home/away, rest) | 4.513 | −0.002 |
 | + Usage (how much of the offense runs through him) | 4.504 | −0.009 |
 | + Teammates out (minutes/usage of injured or resting regulars) | 4.481 | **−0.023** |
 | + Opponent points allowed by position (guard / forward / center) | 4.481 | 0.000 |
+
+![What each group of inputs adds](figures/feature_groups.png)
+
+The bars show improvement over the season average, because the misses are too close together to see
+as bars starting at zero.
+
+![Top 10 most important features](figures/top_features.png)
+
+Importance is how much the model's splits on an input reduced its error while learning. Related
+inputs (such as last-10 and season points) split the credit between them.
 
 ## Settings we picked and why
 
@@ -58,14 +70,11 @@ shows the result is stable: it doesn't depend on lucky settings.
 
 ## What helped and what didn't
 
-Most of the model's accuracy comes from a player's recent form — how many points, minutes and shots
-he has been getting lately. The single most useful addition was knowing which teammates are sitting out:
-when a regular starter is missing, someone has to take his shots, and the model picks that up (it cut the
-miss by 0.02 points per game, the biggest gain of any group). Opponent strength — overall defense, and
-even how many points the opponent gives up to guards, forwards or centers specifically — added almost
-nothing on top of that, likely because a player's recent numbers already reflect most of it and one
-night's matchup is a small effect compared to normal game-to-game swings. Tuning the model's settings
-and switching to a Random Forest did not beat our starting XGBoost.
+Recent form helped the most: it cuts the average miss by 0.125 points compared with just using a
+player's season average. Knowing which teammates are out was the best addition after that (0.023),
+and usage helped a little (0.009). Matchup barely helped (0.002), and points allowed by position, the
+feature Ethan added, made no difference. Random Forest did worse than XGBoost, and tuning the settings
+made almost no difference.
 
 ## Honest caveats
 
@@ -76,6 +85,11 @@ and switching to a Random Forest did not beat our starting XGBoost.
 * 2022-23 is used both to choose settings and to decide when to stop adding trees, so the 2022-23
   numbers are slightly optimistic. That is why the 2023-24 numbers are the ones to quote.
 
+* The exact number depends on the XGBoost version. These results use 3.4.1; the same data and settings
+  trained with 2.1.4 give 4.470 instead of 4.480.
+
+*Final run: XGBoost 3.4.1, 25,904 games in 2023-24, average miss 4.480.*
+
 *Files: `reports/model_comparison.csv`, `reports/ablation_final.csv`, `reports/tuning_xgb.csv`,
 `reports/tuning_rf.csv`, `reports/best_params.json`. Reproduce with `python src/tune_models.py`
-then `python src/train_final.py`.*
+then `python src/train_final.py` and `python src/make_figures.py`.*
