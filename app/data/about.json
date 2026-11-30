@@ -1,0 +1,186 @@
+{
+ "facts": {
+  "player_games": 343168,
+  "players": 1551,
+  "first_season": "2010-11",
+  "last_season": "2023-24",
+  "train_player_games": 172427,
+  "beat_rate_overall": 0.457
+ },
+ "seasons": [
+  {
+   "season": "2010-11",
+   "player_games": 22925,
+   "split": "Earlier seasons"
+  },
+  {
+   "season": "2011-12",
+   "player_games": 20264,
+   "split": "Earlier seasons"
+  },
+  {
+   "season": "2012-13",
+   "player_games": 25342,
+   "split": "Earlier seasons"
+  },
+  {
+   "season": "2013-14",
+   "player_games": 25236,
+   "split": "Earlier seasons"
+  },
+  {
+   "season": "2014-15",
+   "player_games": 25588,
+   "split": "Earlier seasons"
+  },
+  {
+   "season": "2015-16",
+   "player_games": 25716,
+   "split": "Training"
+  },
+  {
+   "season": "2016-17",
+   "player_games": 25691,
+   "split": "Training"
+  },
+  {
+   "season": "2017-18",
+   "player_games": 25543,
+   "split": "Training"
+  },
+  {
+   "season": "2018-19",
+   "player_games": 25587,
+   "split": "Training"
+  },
+  {
+   "season": "2019-20",
+   "player_games": 21825,
+   "split": "Training"
+  },
+  {
+   "season": "2020-21",
+   "player_games": 22582,
+   "split": "Training"
+  },
+  {
+   "season": "2021-22",
+   "player_games": 25483,
+   "split": "Training"
+  },
+  {
+   "season": "2022-23",
+   "player_games": 25482,
+   "split": "Tuning"
+  },
+  {
+   "season": "2023-24",
+   "player_games": 25904,
+   "split": "Final test"
+  }
+ ],
+ "teammates_out": [
+  {
+   "bin": "Nobody out",
+   "games": 123714,
+   "mean": -0.208,
+   "ci": 0.032,
+   "beat": 0.439
+  },
+  {
+   "bin": "Under 20%",
+   "games": 20538,
+   "mean": 0.105,
+   "ci": 0.082,
+   "beat": 0.468
+  },
+  {
+   "bin": "20-40%",
+   "games": 21090,
+   "mean": 0.702,
+   "ci": 0.083,
+   "beat": 0.503
+  },
+  {
+   "bin": "40%+",
+   "games": 7085,
+   "mean": 2.057,
+   "ci": 0.154,
+   "beat": 0.59
+  }
+ ],
+ "streak": [
+  {
+   "bin": "Cold (3+ below)",
+   "games": 6383,
+   "mean": 2.242,
+   "ci": 0.164,
+   "beat": 0.595
+  },
+  {
+   "bin": "A bit cold",
+   "games": 28321,
+   "mean": 1.229,
+   "ci": 0.069,
+   "beat": 0.54
+  },
+  {
+   "bin": "Normal",
+   "games": 82302,
+   "mean": 0.297,
+   "ci": 0.038,
+   "beat": 0.468
+  },
+  {
+   "bin": "A bit hot",
+   "games": 37185,
+   "mean": -0.775,
+   "ci": 0.062,
+   "beat": 0.405
+  },
+  {
+   "bin": "Hot (3+ above)",
+   "games": 15302,
+   "mean": -2.279,
+   "ci": 0.104,
+   "beat": 0.328
+  }
+ ],
+ "defense": [
+  {
+   "bin": "Best",
+   "games": 34487,
+   "mean": -0.2,
+   "ci": 0.061,
+   "beat": 0.44
+  },
+  {
+   "bin": "Good",
+   "games": 34490,
+   "mean": -0.044,
+   "ci": 0.062,
+   "beat": 0.451
+  },
+  {
+   "bin": "Average",
+   "games": 34484,
+   "mean": 0.024,
+   "ci": 0.063,
+   "beat": 0.457
+  },
+  {
+   "bin": "Weak",
+   "games": 34486,
+   "mean": 0.103,
+   "ci": 0.063,
+   "beat": 0.462
+  },
+  {
+   "bin": "Worst",
+   "games": 34480,
+   "mean": 0.287,
+   "ci": 0.064,
+   "beat": 0.472
+  }
+ ]
+}
