@@ -9,6 +9,16 @@ rolling-average baselines.
 teammate availability improve player points predictions beyond a player's
 recent scoring form?
 
+## How it works
+
+1. Download NBA box-score game logs and clean them into one row per player-game and team-game.
+2. Build features that are known before the game (recent scoring, minutes, usage, opponent
+   defense, pace, teammates out, and so on).
+3. Train XGBoost on the 2015-16 to 2021-22 seasons, tune on 2022-23, and grade it on 2023-24,
+   a season the model never sees while training.
+4. Export the trained model plus each player's latest form, so the site can predict his next game
+   and show an honest likely range.
+
 ## Quick start
 
 ```bash
@@ -27,6 +37,17 @@ Newer seasons (run on your own laptop; NBA.com blocks most cloud servers):
 python src/fetch_recent_seasons.py --seasons 2024-25 2025-26
 python src/clean.py && python src/build_features.py
 ```
+
+## Start the website
+
+```bash
+streamlit run app/app.py
+```
+
+Open the link Streamlit prints. The **How accurate is it?** page is
+in the sidebar. After rerunning
+`train_final.py`, refresh the browser and the accuracy page shows the new numbers; no restart is
+needed.
 
 ## Data
 
@@ -79,6 +100,14 @@ prediction. Splits are chronological — never random:
 Matchup features add nothing yet in their current form — the opponent's overall
 DRtg is too blunt. Worth testing opponent defense *by position* and pace
 interactions. Teammate availability gives the clearest gain.
+
+## Known limitations
+
+- Players with fewer than 5 games this season (rookies, midseason call-ups) get no prediction,
+  because the features need some recent history.
+- Players who haven't played in a while (injured, waived) still appear using their last-known form.
+- Predictions can come out slightly negative before being floored at 0, since points can't be negative.
+- Last-minute news (injuries, lineup changes) isn't known to the model.
 
 ## Layout
 

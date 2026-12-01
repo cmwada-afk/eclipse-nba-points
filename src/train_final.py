@@ -11,6 +11,9 @@ prediction ranges), then writes small files into app/data/:
 Usage:  python src/train_final.py      (after build_features.py)
 """
 import json
+import matplotlib
+matplotlib.use("Agg")  # lets it save images without opening a window
+import matplotlib.pyplot as plt
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +25,8 @@ from build_features import GROUPS, add_position_labels
 
 ROOT = Path(__file__).resolve().parents[1]
 PROC, APP = ROOT / "data" / "processed", ROOT / "app" / "data"
+FIG = ROOT / "reports" / "figures"
+TIERS = ["Bench", "Role player", "Starter", "Star"]
 
 TRAIN = ["2015-16", "2016-17", "2017-18", "2018-19", "2019-20", "2020-21", "2021-22"]
 VALID, TEST = ["2022-23"], ["2023-24"]
@@ -40,7 +45,7 @@ def train(d):
                      objective="reg:absoluteerror", early_stopping_rounds=100,
                      tree_method="hist", n_jobs=-1, random_state=42, **PARAMS)
     m.fit(tr[FEATURES], tr.pts, eval_set=[(va[FEATURES], va.pts)], verbose=False)
-    pred = m.predict(te[FEATURES])
+    pred = np.clip(m.predict(te[FEATURES]), 0, None)
     mae = mean_absolute_error(te.pts, pred)
 
     # 80% range: how far off the model was on 2023-24, grouped by prediction size
@@ -134,12 +139,52 @@ def recent_games(p, keep_ids, n=10):
     out["game_date"] = out.game_date.dt.date.astype(str)
     return out
 
+def save_figures(tp):
+    """Saves reports/figures/predicted_vs_actual.png and avg_miss_by_player_type.png"""
+    FIG.mkdir(parents=True, exist_ok=True)
+
+    # 1. predicted vs actual
+    s = tp.sample(min(len(tp), 4000), random_state=0)
+    top = float(max(s.pred.max(), s.pts.max())) + 2
+    fig, ax = plt.subplots(figsize=(6, 6))
+    ax.scatter(s.pred, s.pts, s=8, alpha=0.25)
+    ax.plot([0, top], [0, top], "r--", label="perfect prediction")
+    ax.set(xlabel="Predicted points", ylabel="Actual points", xlim=(0, top), ylim=(0, top),
+           title=f"Predicted vs actual points ({TEST[0]}, sample of {len(s):,} games)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(FIG / "predicted_vs_actual.png", dpi=150)
+    plt.close(fig)
+
+    # 2. average miss by player type (same tiers as the accuracy page)
+    d = tp.copy()
+    d["miss"] = (d.pts - d.pred).abs()
+    d["base_miss"] = (d.pts - d.pts_szn).abs()
+    d["type"] = pd.cut(d.pts_szn, [-1, 8, 15, 22, 100], labels=TIERS)
+    bt = (d.groupby("type", observed=True)
+            .agg(games=("pts", "size"), model=("miss", "mean"), base=("base_miss", "mean"))
+            .reindex(TIERS))
+    x = np.arange(len(bt))
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    b1 = ax.bar(x - 0.2, bt.model, 0.4, label="Our model")
+    b2 = ax.bar(x + 0.2, bt.base, 0.4, label="Season average")
+    ax.bar_label(b1, fmt="%.2f", fontsize=8)
+    ax.bar_label(b2, fmt="%.2f", fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{t}\n({int(n):,} games)" for t, n in zip(bt.index, bt.games)])
+    ax.set(ylabel="Average miss (points)", title=f"Average miss by player type ({TEST[0]})")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(FIG / "avg_miss_by_player_type.png", dpi=150)
+    plt.close(fig)
+
 def main():
     APP.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(PROC / "model_table.csv")
     m, mae, ranges, tp = train(d)
     m.save_model(APP / "model.json")
     tp.round(3).to_csv(APP / "test_predictions.csv", index=False)
+    save_figures(tp)
 
     p = pd.read_csv(PROC / "player_game_logs.csv", parse_dates=["game_date"])
     t = pd.read_csv(PROC / "team_game_logs.csv", parse_dates=["game_date"])
